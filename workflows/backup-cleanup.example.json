@@ -1,0 +1,74 @@
+{
+  "name": "Example - Backup Cleanup",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1
+            }
+          ]
+        }
+      },
+      "id": "daily-schedule",
+      "name": "Daily Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const retentionDays = Number($env.BACKUP_RETENTION_DAYS || 14);\nconst cutoff = new Date(Date.now() - retentionDays * 24 * 60 * 60 * 1000);\nreturn [{\n  json: {\n    retentionDays,\n    cutoff: cutoff.toISOString(),\n    action: 'list-and-delete-old-backups',\n    note: 'Connect this to your real backup storage after testing.'\n  }\n}];"
+      },
+      "id": "calculate-cutoff",
+      "name": "Calculate Retention Cutoff",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [500, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{\n  json: {\n    ...$json,\n    deletedCount: 0,\n    status: 'dry-run',\n    message: 'This example does not delete files until you connect a real storage node.'\n  }\n}];"
+      },
+      "id": "dry-run",
+      "name": "Dry Run Result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [760, 300]
+    }
+  ],
+  "connections": {
+    "Daily Schedule": {
+      "main": [
+        [
+          {
+            "node": "Calculate Retention Cutoff",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculate Retention Cutoff": {
+      "main": [
+        [
+          {
+            "node": "Dry Run Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "example",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

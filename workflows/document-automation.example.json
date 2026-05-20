@@ -1,0 +1,70 @@
+{
+  "name": "Example - Document Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "documents/request",
+        "responseMode": "responseNode"
+      },
+      "id": "document-webhook",
+      "name": "Receive Document Request",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $json.body || $json;\nconst protocol = `DOC-${Date.now()}`;\nreturn [{\n  json: {\n    protocol,\n    requesterName: body.requesterName || 'Unknown requester',\n    documentType: body.documentType || 'generic',\n    notes: body.notes || '',\n    status: 'received',\n    createdAt: new Date().toISOString()\n  }\n}];"
+      },
+      "id": "prepare-request",
+      "name": "Prepare Request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [500, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { status: $json.status, protocol: $json.protocol, message: 'Document request received for review.' } }}"
+      },
+      "id": "respond-request",
+      "name": "Respond With Protocol",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [760, 300]
+    }
+  ],
+  "connections": {
+    "Receive Document Request": {
+      "main": [
+        [
+          {
+            "node": "Prepare Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Request": {
+      "main": [
+        [
+          {
+            "node": "Respond With Protocol",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "example",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
