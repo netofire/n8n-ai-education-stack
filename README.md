@@ -1,4 +1,4 @@
-# n8n-ai-agent-education-stack
+# n8n-ai-education-stack
 
 Practical open-source examples for schools and public-sector teams using n8n, Docker, WhatsApp integrations and AI agents.
 

@@ -17,8 +17,8 @@ Use it as a starting point, not as a final production checklist.
 1. Clone the repository.
 
 ```bash
-git clone https://github.com/YOUR-USER/n8n-ai-agent-education-stack.git
-cd n8n-ai-agent-education-stack
+git clone https://github.com/YOUR-USER/n8n-ai-education-stack.git
+cd n8n-ai-education-stack
 ```
 
 2. Create your environment file.
